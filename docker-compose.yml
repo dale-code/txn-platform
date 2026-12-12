@@ -1,0 +1,23 @@
+services:
+  localstack:
+    image: localstack/localstack:4.14  # pinned: newer images need an auth token
+    environment:
+      SERVICES: s3
+    ports: ["4566:4566"]
+    healthcheck:
+      test: ["CMD-SHELL", "awslocal s3api head-bucket --bucket txn-local || awslocal s3 mb s3://txn-local"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      BUCKET_NAME: txn-local
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_ACCESS_KEY_ID: test  # dummy values, LocalStack only
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+    depends_on:
+      localstack:
+        condition: service_healthy

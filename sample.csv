@@ -1,0 +1,4 @@
+transaction_id,customer_id,amount,date
+t1,alice,10.50,2026-12-01
+t2,bob,20.00,2026-12-01
+t3,alice,-2.50,2026-12-02
